@@ -45,7 +45,7 @@ jobs:
           gcc --version | tee core-artifacts/compiler-version.txt
           sha256sum core-artifacts/*.zip bsnes/bsnes_libretro.dll blastem/blastem_libretro.dll \
             | tee core-artifacts/SHA256SUMS.txt
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pinned-windows-cores
           path: core-artifacts/*
