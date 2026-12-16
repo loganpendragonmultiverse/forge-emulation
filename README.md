@@ -187,3 +187,7 @@ Version 1.3 validation: 53 automated tests passed at 92.03% coverage; packaged f
 Choose **Review game locations**, then a readable game folder. The background scan compares stored location paths with that folder and displays file-present, container-present/member-unverified, missing-candidate, unverified and outside-folder results. It never opens ROM contents or changes library flags, metadata, history or saves. Missing/unreadable roots and traversal errors suppress missing candidates. A disconnected mount that still appears as a readable empty folder cannot be distinguished from an empty folder: missing candidates are review evidence, never deletion instructions. ZIP membership, ROM integrity and concurrent filesystem changes are not certified. Only stored locations are reviewed; the command does not find replacements or remove entries. No new core or controller behavior is introduced.
 
 Version 1.4.0 validation covers Windows CI, strict types, dependency audit and CodeQL, plus read-only location-review regressions. The tagged Windows build verifies packaged startup, generated-cartridge runtime targets and archive layout. Interactive location-review acceptance in the packaged Windows app, physical controllers and user-owned games remain unverified.
+
+## Release 1.7.1
+
+Update the Windows interface runtime to PySide6 6.12.1 and refresh the packaged application.
