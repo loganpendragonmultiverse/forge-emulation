@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 - 2026-12-16
+
+- Update the Windows interface runtime to PySide6 6.12.1 and refresh the packaged application.
+
 ## 1.7.0 - 2026-11-16
 
 - Add a private play report with selectable date ranges, recorded time, unique game counts,

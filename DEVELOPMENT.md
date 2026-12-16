@@ -57,3 +57,7 @@ and ES-DE custom collection guidance. These inform useful workflows, not a parit
 ## 1.7.0 play report
 
 The 1.7.0 play report groups existing session records by UTC end date in one read-only database query. No schema migration or runtime hook is required.
+
+## 1.7.1 verification
+
+Run scripts/build_release.ps1 with the tag version. Verify packaged startup and the runtime smoke checks after updating Qt.
