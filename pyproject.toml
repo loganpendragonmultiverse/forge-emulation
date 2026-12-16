@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "GPL-2.0-or-later"
 dependencies = [
-    "PySide6==6.11.2",
+    "PySide6==6.12.1",
     "pygame-ce==2.5.8",
 ]
 
@@ -21,7 +21,7 @@ dev = [
     "PyInstaller==6.22.3",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
 ]
 
 [project.scripts]
