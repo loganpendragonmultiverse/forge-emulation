@@ -163,3 +163,80 @@ def test_incomplete_relink_rejected(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError):
         preview_relink(LibraryDatabase(tmp_path / "missing.sqlite3"), tmp_path / "absent")
+
+
+def test_recovery_detects_changes_and_linked_roots(tmp_path: Path, monkeypatch) -> None:
+    import shutil
+
+    paths = app_paths(tmp_path)
+    db = LibraryDatabase(paths.database)
+    ram = paths.saves / "synthetic.srm"
+    ram.write_bytes(b"original")
+    original = shutil.copyfile
+
+    def changing(src, dest):
+        original(src, dest)
+        Path(dest).write_bytes(b"corrupt")
+
+    with monkeypatch.context() as local:
+        local.setattr(shutil, "copyfile", changing)
+        with pytest.raises(ValueError, match="Save changed"):
+            rehearse(paths, db, copy=True)
+    assert ram.read_bytes() == b"original"
+    with monkeypatch.context() as local:
+        local.setattr(Path, "is_junction", lambda p: p == paths.saves)
+        with pytest.raises(ValueError, match="Linked"):
+            rehearse(paths, db, copy=True)
+
+
+def test_state_export_rejects_midway_changes_and_oversize(tmp_path: Path, monkeypatch) -> None:
+    from forge_emulation.media_manager import export_media
+
+    source = tmp_path / "slot.state"
+    source.write_bytes(b"original")
+    output = tmp_path / "packet.state"
+    read = Path.read_bytes
+    reads = 0
+
+    def changed(p: Path) -> bytes:
+        nonlocal reads
+        if p == source:
+            reads += 1
+            if reads == 2:
+                return b"changed"
+        return read(p)
+
+    with monkeypatch.context() as local:
+        local.setattr(Path, "read_bytes", changed)
+        with pytest.raises(ValueError, match="changed"):
+            export_media(source, tmp_path, output)
+    assert not output.exists()
+    with source.open("wb") as stream:
+        stream.truncate(66 * 1024 * 1024)
+    with pytest.raises(ValueError, match="size limit"):
+        export_media(source, tmp_path, output)
+
+
+def test_state_and_thumbnail_move_reports_rollback_failure(tmp_path: Path, monkeypatch) -> None:
+    import shutil
+
+    from forge_emulation.media_manager import checked_media, recoverable_remove
+
+    paths = app_paths(tmp_path)
+    state = paths.states / "slot.state"
+    state.write_bytes(b"save")
+    state.with_suffix(".png").write_bytes(b"thumbnail")
+    move = shutil.move
+    first = True
+
+    def fail_after_first(src, dst):
+        nonlocal first
+        if not first:
+            raise OSError("synthetic move interruption")
+        first = False
+        return move(src, dst)
+
+    monkeypatch.setattr(shutil, "move", fail_after_first)
+    with pytest.raises(OSError, match="recover remaining files"):
+        recoverable_remove(paths, state, paths.states, checked_media(state, paths.states))
+    assert next(paths.backups.rglob("slot.state")).read_bytes() == b"save"
