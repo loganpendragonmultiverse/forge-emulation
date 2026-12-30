@@ -82,7 +82,23 @@ def apply_relink(database: LibraryDatabase, plan: RelinkPlan) -> int:
             ).fetchone()
             if identity is None or tuple(identity) != (candidate.sha256, candidate.system_id):
                 raise ValueError("The replacement no longer matches a known game.")
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS last_relink (path TEXT, member TEXT, prior TEXT, "
+            "game TEXT, stamp TEXT, PRIMARY KEY(path,member))"
+        )
+        if checked:
+            connection.execute("DELETE FROM last_relink")
         for candidate in checked:
+            key = (str(candidate.source_path), candidate.archive_member or "")
+            before = connection.execute(
+                "SELECT game_id,available,last_seen FROM roms WHERE path=? AND archive_member=?",
+                key,
+            ).fetchone()
+            stamp = _now()
+            connection.execute(
+                "INSERT OR REPLACE INTO last_relink VALUES(?,?,?,?,?)",
+                (*key, json.dumps(tuple(before)) if before else None, candidate.game_id, stamp),
+            )
             connection.execute(
                 "INSERT INTO roms(path,archive_member,game_id,available,last_seen) "
                 "VALUES(?,?,?,1,?) "
@@ -92,7 +108,38 @@ def apply_relink(database: LibraryDatabase, plan: RelinkPlan) -> int:
                     str(candidate.source_path),
                     candidate.archive_member or "",
                     candidate.game_id,
-                    _now(),
+                    stamp,
                 ),
             )
     return len(checked)
+
+
+def undo_relink(database: LibraryDatabase) -> int:
+    """Reverse only the latest reviewed relink, never a later change at that path."""
+    with closing(database.connect()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE name='last_relink'").fetchone():
+            raise ValueError("No location changes to reverse.")
+        records = conn.execute("SELECT path,member,prior,game,stamp FROM last_relink").fetchall()
+        if not records:
+            raise ValueError("No location changes to reverse.")
+        for path, member, prior, game, stamp in records:
+            current = conn.execute(
+                "SELECT game_id,available,last_seen FROM roms WHERE path=? AND archive_member=?",
+                (path, member),
+            ).fetchone()
+            if not current or tuple(current) != (game, 1, stamp):
+                raise ValueError("A location changed since the relink. No changes were made.")
+            if prior:
+                old = json.loads(prior)
+                if not conn.execute("SELECT 1 FROM games WHERE id=?", (old[0],)).fetchone():
+                    raise ValueError("The original game no longer exists.")
+                conn.execute(
+                    "UPDATE roms SET game_id=?,available=?,last_seen=? "
+                    "WHERE path=? AND archive_member=?",
+                    (*old, path, member),
+                )
+            else:
+                conn.execute("DELETE FROM roms WHERE path=? AND archive_member=?", (path, member))
+        conn.execute("DELETE FROM last_relink")
+        return len(records)

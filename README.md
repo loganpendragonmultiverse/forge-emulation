@@ -191,3 +191,8 @@ Version 1.4.0 validation covers Windows CI, strict types, dependency audit and C
 ## Release 1.7.1
 
 Update the Windows interface runtime to PySide6 6.12.1 and refresh the packaged application.
+
+
+## Calibration and library repair
+
+In Controller settings, map controls first. Calibrate measures resting offsets and saves the current bindings and axis threshold for one system. Restore the prior profile from that dialog. Library repair checks for missing cores and paths, unknown saves and incompatible state metadata. Rehearse a backup with games closed. The last location update can be reversed until the same paths change again.
