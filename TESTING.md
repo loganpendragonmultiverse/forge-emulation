@@ -91,3 +91,8 @@ compatibility, physical controller acceptance, timing/audio quality or interacti
 ## 1.7.0 play report
 
 Test UTC day boundaries including stored offsets, empty ranges, current title overrides, group totals, and periods that exclude a session at the upper boundary. In the packaged app, open Play report and switch periods and tabs.
+
+
+## Calibration and library repair
+
+With a physical controller, compare resting axis readings, check Select plus Start, launch two systems and revert the first system profile. Test moved-game reversal, a later scan that blocks reversal and a restore rehearsal on synthetic data. Confirm that manual and suspend states still load in the original core.

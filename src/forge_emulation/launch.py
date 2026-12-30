@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .content import materialize_game
 from .controller import ControllerProfileStore
+from .maintenance import profiles_for
 from .models import Game
 from .paths import AppPaths
 from .settings import SettingsStore
@@ -62,9 +63,9 @@ class GameLauncher:
             "suspend_on_exit": settings.suspend_on_exit,
             "resume_on_launch": settings.resume_on_launch,
             "pause_on_focus_loss": settings.pause_on_focus_loss,
-            "controller_profiles": ControllerProfileStore.load(
-                self.paths.controller_profiles
-            ).export_profiles(),
+            "controller_profiles": profiles_for(
+                ControllerProfileStore.load(self.paths.controller_profiles), game.system_id
+            ),
             "prepared_at": datetime.now(UTC).isoformat(timespec="seconds"),
         }
         config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")

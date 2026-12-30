@@ -61,3 +61,8 @@ The 1.7.0 play report groups existing session records by UTC end date in one rea
 ## 1.7.1 verification
 
 Run scripts/build_release.ps1 with the tag version. Verify packaged startup and the runtime smoke checks after updating Qt.
+
+
+## Calibration and library repair
+
+Calibration snapshots stay in controller-systems.json beside the default profile store. Restore rehearsals write a separate directory under backups with SHA-256 verification. A verified copy does not prove emulation compatibility. No firmware or game acquisition is performed.

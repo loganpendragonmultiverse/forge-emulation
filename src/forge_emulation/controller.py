@@ -95,7 +95,9 @@ def binding_pressed(joystick: JoystickLike, binding: dict[str, Any] | None) -> b
     if kind == "axis" and 0 <= index < joystick.get_numaxes():
         axis_value = joystick.get_axis(index)
         direction = int(binding.get("direction", 0))
-        return axis_value >= 0.65 if direction > 0 else axis_value <= -0.65
+        raw = binding.get("threshold", 65)
+        threshold = raw / 100 if isinstance(raw, int) and 10 <= raw <= 95 else 0.65
+        return axis_value >= threshold if direction > 0 else axis_value <= -threshold
     return False
 
 

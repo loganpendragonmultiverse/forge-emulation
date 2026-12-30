@@ -61,6 +61,7 @@ from ..settings import RuntimeSettings, SettingsStore
 from ..state_browser import browse_states
 from ..systems import SYSTEM_BY_ID, SYSTEMS
 from .library_workbench import LibraryWorkbench
+from .maintenance import ControllerCheck, Repair
 from .media_dialog import MediaDialog
 from .organization_dialogs import AnnotationDialog, CollectionsDialog, HistoryDialog
 from .play_report_dialog import PlayReportDialog
@@ -563,6 +564,7 @@ class ControllerSettingsDialog(QDialog):
         tools = QHBoxLayout()
         for label, callback in [
             ("Guided mapping", self._start_wizard),
+            ("Calibrate", self._calibrate_system),
             ("Import profiles", self._import_profiles),
             ("Export profiles", self._export_profiles),
         ]:
@@ -765,6 +767,12 @@ class ControllerSettingsDialog(QDialog):
             self._refresh_labels()
         except (OSError, ValueError) as error:
             QMessageBox.warning(self, "Profile import", str(error))
+
+    def _calibrate_system(self) -> None:
+        if self.joystick is None:
+            QMessageBox.information(self, "Controller needed", "Connect a controller first.")
+            return
+        ControllerCheck(self, self.store, self.joystick).exec()
 
     def _export_profiles(self) -> None:
         filename, _ = QFileDialog.getSaveFileName(
@@ -1032,6 +1040,9 @@ class MainWindow(QMainWindow):
         relink_button = QPushButton("Find moved game files")
         relink_button.clicked.connect(self.find_moved_files)
         nav_layout.addWidget(relink_button)
+        repair_button = QPushButton("Library repair")
+        repair_button.clicked.connect(self.open_repair)
+        nav_layout.addWidget(repair_button)
         self.diagnostics_button = QPushButton("Diagnostics")
         self.diagnostics_button.setObjectName("Secondary")
         self.diagnostics_button.clicked.connect(self.show_diagnostics)
@@ -1845,6 +1856,10 @@ class MainWindow(QMainWindow):
             lambda text: QMessageBox.warning(self, "Relink preview failed", text)
         )
         self.thread_pool.start(task)
+
+    def open_repair(self) -> None:
+        Repair(self, self.paths, self.database).exec()
+        self.refresh()
 
     def review_relink(self, plan: RelinkPlan) -> None:
         dialog = QDialog(self)
