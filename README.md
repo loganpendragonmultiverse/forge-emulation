@@ -4,6 +4,14 @@ ForgeEmulation is a local-first Windows desktop library for legally obtained ret
 
 ![ForgeEmulation library with original synthetic test cartridges](docs/screenshots/library.png)
 
+## 1.8.0 · Controller calibration and library recovery
+
+Measure resting stick drift, test hotkeys and keep an axis threshold and binding snapshot for each system. Restore the previous profile when needed. Review moved games, orphaned saves, missing cores and state versions. Create a verified save backup and rehearse a disposable restore before an upgrade. Undo the latest location update if those paths are unchanged.
+
+Open Controller settings and choose Calibrate after mapping your pad. Open Library repair with games closed before changing cores.
+
+Physical controllers and user-owned cartridges still need operator testing. The rehearsal checks files and hashes. It cannot guarantee state compatibility with a new core.
+
 ## Features
 
 - Named collections, play status, ratings, notes and tags
