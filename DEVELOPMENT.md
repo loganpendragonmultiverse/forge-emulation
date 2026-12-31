@@ -66,3 +66,7 @@ Run scripts/build_release.ps1 with the tag version. Verify packaged startup and 
 ## Calibration and library repair
 
 Calibration snapshots stay in controller-systems.json beside the default profile store. Restore rehearsals write a separate directory under backups with SHA-256 verification. A verified copy does not prove emulation compatibility. No firmware or game acquisition is performed.
+
+## 1.8.0 verification
+
+Open Controller settings and choose Calibrate after mapping your pad. Open Library repair with games closed before changing cores. Physical controllers and user-owned cartridges still need operator testing. The rehearsal checks files and hashes. It cannot guarantee state compatibility with a new core.

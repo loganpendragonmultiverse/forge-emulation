@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0 - 2026-12-30
+
+- Measure resting stick drift, test hotkeys and keep an axis threshold and binding snapshot for each system. Restore the previous profile when needed.
+- Review moved games, orphaned saves, missing cores and state versions. Create a verified save backup and rehearse a disposable restore before an upgrade. Undo the latest location update if those paths are unchanged.
+
 ## 1.7.1 - 2026-12-16
 
 - Update the Windows interface runtime to PySide6 6.12.1 and refresh the packaged application.
@@ -69,8 +74,3 @@ Add a save-state browser with thumbnails and compatibility warnings, plus guided
 Browse nine save slots with capture timestamps, core versions and available thumbnails; select the next launch slot without changing game files. State loading rejects a different core version. Controller mapping walks through gameplay and library controls, waits for held controls to be released, and shows live inputs. Versioned profile import validates actions, binding types and limits before previewing replacement counts; export refuses existing files. Core binaries and pins remain unchanged. Automated tests use generated fixtures; physical-controller and user-owned-cartridge acceptance is required before the stable Windows release.
 
 Backup export now uses SQLite backup snapshots and stages other files before hashing and archiving, preventing checksum drift during WAL checkpoints. The controller capture test also verifies held/released input and cancellation when switching mappings.
-
-
-## Calibration and library repair
-
-Add per-system calibration, save recovery rehearsals, a library repair view and a guarded reversal of the latest location update.
